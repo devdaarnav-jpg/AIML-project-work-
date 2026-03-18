@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>AI/ML Learning Dashboard</title>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="AI/ML Learn"/>
+<meta name="theme-color" content="#00D4FF"/>
+<link rel="manifest" href="./manifest.json"/>
+<link rel="apple-touch-icon" href="./icons/icon-192x192.png"/>
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192x192.png"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, #root { height: 100%; }
+  body { background: #080C14; font-family: 'DM Sans', 'Segoe UI', sans-serif; color: #E8EDF5; overflow: hidden; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0D1420; }
+  ::-webkit-scrollbar-thumb { background: #1A2540; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #2A3550; }
+  button { font-family: inherit; }
+  a { font-family: inherit; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+const { useState, useEffect, useRef } = React;
+
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const ROADMAP = {
+  phases: [
+    {
+      id:1, label:"Phase 1", title:"Python & Foundations", color:"#00D4FF", months:[
+        { id:1, label:"Month 1", title:"Python Programming", weeks:[
+          { id:1, label:"Week 1", title:"Python Basics", days:[
+            {id:1,day:"Mon",focus:"Setup + Variables",task:"Install Python 3.11, VS Code, Git. Learn variables, int, str, float, bool. Write your first print() statements.",resource:"python.org + VSCode docs",url:"https://automatetheboringstuff.com"},
+            {id:2,day:"Tue",focus:"User Input + Types",task:"input() function, type conversion int(), str(), float(). Build a temperature converter (Celsius to Fahrenheit).",resource:"Automate Boring Stuff Ch.1",url:"https://automatetheboringstuff.com/2e/chapter1/"},
+            {id:3,day:"Wed",focus:"Conditionals",task:"if / elif / else statements. Comparison operators ==, !=, <, >. Boolean logic and, or, not. Build a grade calculator.",resource:"Automate Boring Stuff Ch.2",url:"https://automatetheboringstuff.com/2e/chapter2/"},
+            {id:4,day:"Thu",focus:"For Loops",task:"for loops with range(). Loop over strings. break and continue. Print a multiplication table for any number.",resource:"HackerRank Python Easy x3",url:"https://hackerrank.com/domains/python"},
+            {id:5,day:"Fri",focus:"While Loops",task:"while loops, infinite loop + break pattern. Build a number guessing game using random.randint.",resource:"HackerRank Python Easy x3",url:"https://hackerrank.com/domains/python"},
+            {id:6,day:"Sat",focus:"Week Project",task:"Build a command-line quiz app: 5 trivia questions, track score, show result at end. Push to GitHub.",resource:"GitHub — create account + first repo",url:"https://github.com"},
+          ]},
+          { id:2, label:"Week 2", title:"Functions & Lists", days:[
+            {id:7,day:"Mon",focus:"Functions",task:"def, parameters, return values. Default arguments. Write 5 small utility functions like is_even() and celsius_to_f().",resource:"Automate Boring Stuff Ch.3",url:"https://automatetheboringstuff.com/2e/chapter3/"},
+            {id:8,day:"Tue",focus:"Scope + Imports",task:"Local vs global scope. import math, random, os. Use math.sqrt, random.choice, os.getcwd in small programs.",resource:"Python docs — Built-in modules",url:"https://docs.python.org/3/library/"},
+            {id:9,day:"Wed",focus:"Lists",task:"Create, index, slice lists. append, remove, pop, sort, len. Build a command-line to-do list app.",resource:"Automate Boring Stuff Ch.4",url:"https://automatetheboringstuff.com/2e/chapter4/"},
+            {id:10,day:"Thu",focus:"Strings",task:"String methods: upper, lower, split, join, strip, replace, find. f-strings. Reverse a string, count vowels.",resource:"HackerRank Strings x5",url:"https://hackerrank.com/domains/python"},
+            {id:11,day:"Fri",focus:"List Comprehensions",task:"Lists of lists, list comprehensions with conditions. Filter even numbers, square a list, flatten nested list.",resource:"HackerRank Python Easy x3",url:"https://hackerrank.com/domains/python"},
+            {id:12,day:"Sat",focus:"Week Project",task:"Build a contact book app: add/remove/search contacts stored as list of dicts. Print a formatted table.",resource:"Replit.com for testing",url:"https://replit.com"},
+          ]},
+        ]},
+        { id:2, label:"Month 2", title:"NumPy, Pandas & Math", weeks:[
+          { id:3, label:"Week 5", title:"NumPy Arrays", days:[
+            {id:13,day:"Mon",focus:"NumPy Basics",task:"pip install numpy. np.array(), shape, ndim, dtype. Create 1D and 2D arrays. Indexing and slicing.",resource:"NumPy Quickstart Tutorial",url:"https://numpy.org/doc/stable/user/quickstart.html"},
+            {id:14,day:"Tue",focus:"Array Math",task:"Element-wise operations, broadcasting rules. np.sum, np.mean, np.std, np.min, np.max. Dot product.",resource:"NumPy docs — Array operations",url:"https://numpy.org/doc/stable/reference/routines.math.html"},
+            {id:15,day:"Wed",focus:"Reshaping",task:"reshape(), flatten(), transpose(). np.concatenate, np.vstack, np.hstack. Practice 3x3 matrix operations.",resource:"NumPy docs — Manipulation",url:"https://numpy.org/doc/stable/reference/routines.array-manipulation.html"},
+            {id:16,day:"Thu",focus:"Boolean Indexing",task:"Conditional filtering: arr[arr > 5]. np.where(). Fancy indexing. Find all values above the mean.",resource:"HackerRank NumPy x5",url:"https://hackerrank.com/domains/python"},
+            {id:17,day:"Fri",focus:"Random Module",task:"np.random.seed, np.random.rand, randn, randint, choice. Simulate 1000 coin flips. Plot a histogram.",resource:"NumPy random docs",url:"https://numpy.org/doc/stable/reference/random/index.html"},
+            {id:18,day:"Sat",focus:"NumPy Project",task:"Implement linear regression from scratch using only NumPy (no sklearn). Compute MSE manually.",resource:"3Blue1Brown — Linear Algebra YouTube",url:"https://youtube.com/@3blue1brown"},
+          ]},
+          { id:4, label:"Week 6", title:"Pandas DataFrames", days:[
+            {id:19,day:"Mon",focus:"DataFrames Basics",task:"pd.DataFrame(), pd.read_csv(). .head(), .tail(), .info(), .describe(). Load the Titanic dataset.",resource:"Pandas Getting Started",url:"https://pandas.pydata.org/docs/getting_started/index.html"},
+            {id:20,day:"Tue",focus:"Filtering",task:".loc[], .iloc[], boolean masks. Filter rows by condition. Select specific columns. Find all survivors.",resource:"Pandas docs — Indexing",url:"https://pandas.pydata.org/docs/user_guide/indexing.html"},
+            {id:21,day:"Wed",focus:"Cleaning Data",task:".isnull(), .fillna(), .dropna(). Handle missing values in Titanic. Rename columns, change dtypes.",resource:"Kaggle Learn — Pandas",url:"https://kaggle.com/learn/pandas"},
+            {id:22,day:"Thu",focus:"Groupby",task:".groupby(), .agg(), .pivot_table(). Survival rate by class, sex, age group. Build a summary table.",resource:"Kaggle Learn — Pandas",url:"https://kaggle.com/learn/pandas"},
+            {id:23,day:"Fri",focus:"Visualization",task:"Matplotlib line, bar, histogram plots. Seaborn heatmap and pairplot. Visualize Titanic age distribution.",resource:"Matplotlib Tutorials",url:"https://matplotlib.org/stable/tutorials/index.html"},
+            {id:24,day:"Sat",focus:"EDA Project",task:"Full EDA on a new Kaggle dataset. Find 5 insights. Build 8 visualizations. Write a 1-page findings summary.",resource:"Kaggle Datasets",url:"https://kaggle.com/datasets"},
+          ]},
+        ]},
+        { id:3, label:"Month 3", title:"Core Machine Learning", weeks:[
+          { id:5, label:"Week 9", title:"Intro to ML + Regression", days:[
+            {id:25,day:"Mon",focus:"What is ML?",task:"Supervised vs unsupervised vs reinforcement. Classification vs regression. Watch Andrew Ng Week 1.",resource:"Andrew Ng ML Specialization",url:"https://coursera.org/specializations/machine-learning-introduction"},
+            {id:26,day:"Tue",focus:"Linear Regression",task:"y = wx + b. Cost function (MSE). Implement with sklearn LinearRegression on Boston Housing dataset.",resource:"Andrew Ng ML Week 1–2",url:"https://coursera.org"},
+            {id:27,day:"Wed",focus:"Multiple Regression",task:"Multiple features. Feature scaling (StandardScaler). Polynomial features. Predict house prices.",resource:"sklearn docs — Linear Models",url:"https://scikit-learn.org/stable/modules/linear_model.html"},
+            {id:28,day:"Thu",focus:"Train/Test Split",task:"train_test_split. Overfitting vs underfitting. Learning curves. What is bias-variance tradeoff?",resource:"StatQuest — Bias/Variance YouTube",url:"https://youtube.com/@statquest"},
+            {id:29,day:"Fri",focus:"Regularization",task:"Ridge (L2) and Lasso (L1) regression. Why does regularization reduce overfitting? Compare on noisy data.",resource:"sklearn docs — Ridge, Lasso",url:"https://scikit-learn.org/stable/modules/linear_model.html#ridge-regression"},
+            {id:30,day:"Sat",focus:"Regression Project",task:"Full regression project: EDA, feature engineering, train/val/test split, train model, evaluate RMSE.",resource:"Kaggle Housing Prices",url:"https://kaggle.com/competitions/house-prices-advanced-regression-techniques"},
+          ]},
+          { id:6, label:"Week 10", title:"Classification", days:[
+            {id:31,day:"Mon",focus:"Logistic Regression",task:"Binary classification. Sigmoid function. Decision boundary. Predict Titanic survival with sklearn.",resource:"Andrew Ng ML Week 3",url:"https://coursera.org"},
+            {id:32,day:"Tue",focus:"Evaluation Metrics",task:"Accuracy, precision, recall, F1-score, confusion matrix. When precision matters vs recall.",resource:"sklearn.metrics docs",url:"https://scikit-learn.org/stable/modules/model_evaluation.html"},
+            {id:33,day:"Wed",focus:"Decision Trees",task:"How trees split data. Gini impurity, entropy. max_depth, min_samples. Visualize the tree.",resource:"StatQuest — Decision Trees YouTube",url:"https://youtube.com/@statquest"},
+            {id:34,day:"Thu",focus:"Random Forest",task:"Ensemble learning. Bagging. Feature importance. Compare Random Forest vs single tree.",resource:"StatQuest — Random Forest YouTube",url:"https://youtube.com/@statquest"},
+            {id:35,day:"Fri",focus:"Cross Validation",task:"k-Fold CV. Stratified k-Fold. GridSearchCV for hyperparameter tuning. Tune RF on Titanic.",resource:"sklearn docs — Cross Validation",url:"https://scikit-learn.org/stable/modules/cross_validation.html"},
+            {id:36,day:"Sat",focus:"Classification Project",task:"Full pipeline: binary classification, feature engineering, multiple models, ROC curve, final report.",resource:"Kaggle — Heart Disease dataset",url:"https://kaggle.com/datasets"},
+          ]},
+        ]},
+      ]
+    },
+    {
+      id:2, label:"Phase 2", title:"Deep Learning", color:"#00FF88", months:[
+        { id:4, label:"Month 4", title:"Neural Networks", weeks:[
+          { id:7, label:"Week 13", title:"NN from Scratch", days:[
+            {id:37,day:"Mon",focus:"What is a NN?",task:"Neurons, layers, weights, biases. Forward pass concept. Watch 3Blue1Brown Neural Network series (4 videos).",resource:"3Blue1Brown — Neural Nets YouTube",url:"https://youtube.com/@3blue1brown"},
+            {id:38,day:"Tue",focus:"Activation Functions",task:"Sigmoid, ReLU, tanh, softmax. When to use each. Why ReLU solves vanishing gradient. Implement in NumPy.",resource:"Towards Data Science",url:"https://towardsdatascience.com"},
+            {id:39,day:"Wed",focus:"Forward Pass",task:"Implement a 2-layer NN forward pass from scratch with NumPy only. Input → Hidden → Output. Predict XOR.",resource:"Andrej Karpathy — makemore YouTube",url:"https://youtube.com/@AndrejKarpathy"},
+            {id:40,day:"Thu",focus:"Backpropagation",task:"Chain rule in action. Compute gradients layer by layer. Derive it on paper first, then code it.",resource:"3Blue1Brown — Backprop YouTube",url:"https://youtube.com/@3blue1brown"},
+            {id:41,day:"Fri",focus:"Training Loop",task:"Full training: forward pass, compute loss, backprop, update weights. Train on XOR for 1000 iterations.",resource:"Andrej Karpathy — micrograd",url:"https://github.com/karpathy/micrograd"},
+            {id:42,day:"Sat",focus:"NN Project",task:"Build a 3-layer NN from scratch (no PyTorch). Train on MNIST digits. Achieve 90%+ accuracy.",resource:"sklearn.datasets.load_digits",url:"https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html"},
+          ]},
+          { id:8, label:"Week 14", title:"PyTorch", days:[
+            {id:43,day:"Mon",focus:"PyTorch Tensors",task:"pip install torch. Tensors vs numpy arrays. tensor(), requires_grad, device. All numpy ops but with autograd.",resource:"PyTorch official 60-min blitz",url:"https://pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html"},
+            {id:44,day:"Tue",focus:"Autograd",task:"torch.autograd. backward(). How PyTorch computes gradients automatically. Verify against manual backprop.",resource:"PyTorch autograd tutorial",url:"https://pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html"},
+            {id:45,day:"Wed",focus:"nn.Module",task:"torch.nn.Module. Define network with nn.Linear, nn.ReLU. Forward method. Count parameters.",resource:"PyTorch nn tutorial",url:"https://pytorch.org/tutorials/beginner/blitz/neural_networks_tutorial.html"},
+            {id:46,day:"Thu",focus:"Training Pipeline",task:"DataLoader, Dataset, optimizer (Adam, SGD), loss function, training loop, validation loop.",resource:"PyTorch training tutorial",url:"https://pytorch.org/tutorials"},
+            {id:47,day:"Fri",focus:"GPU Usage",task:"model.to(device), tensor.to(device). Check if GPU available. Use Google Colab for free GPU.",resource:"Google Colab — free GPU",url:"https://colab.research.google.com"},
+            {id:48,day:"Sat",focus:"PyTorch Project",task:"Rebuild MNIST NN in PyTorch. Add batch normalization, dropout. Achieve 97%+ accuracy. Log loss curves.",resource:"PyTorch MNIST example",url:"https://pytorch.org/tutorials/beginner/basics/data_tutorial.html"},
+          ]},
+        ]},
+        { id:5, label:"Month 6", title:"NLP & Transformers", weeks:[
+          { id:9, label:"Week 21", title:"Transformers & HuggingFace", days:[
+            {id:49,day:"Mon",focus:"Text Preprocessing",task:"Tokenization, stemming, lemmatization, stop words, TF-IDF. Build a simple text classifier with sklearn.",resource:"NLTK + sklearn TfidfVectorizer",url:"https://scikit-learn.org/stable/modules/feature_extraction.html#text-feature-extraction"},
+            {id:50,day:"Tue",focus:"Word Embeddings",task:"Word2Vec intuition. Load pretrained GloVe. Vector arithmetic: king - man + woman = queen.",resource:"gensim library + GloVe",url:"https://radimrehurek.com/gensim/"},
+            {id:51,day:"Wed",focus:"Attention Mechanism",task:"Why attention? Self-attention explained. Scaled dot-product attention formula. Implement in NumPy.",resource:"Jay Alammar — Illustrated Transformer",url:"https://jalammar.github.io/illustrated-transformer/"},
+            {id:52,day:"Thu",focus:"HuggingFace Basics",task:"pip install transformers. Load BERT, GPT-2. pipeline() for sentiment, NER, summarization.",resource:"Hugging Face Course Ch.1",url:"https://huggingface.co/course/chapter1"},
+            {id:53,day:"Fri",focus:"Fine-tuning BERT",task:"Fine-tune BERT on SST-2 sentiment dataset. Trainer API. Evaluate with accuracy and F1.",resource:"Hugging Face Course Ch.3",url:"https://huggingface.co/course/chapter3"},
+            {id:54,day:"Sat",focus:"NLP Project",task:"Build a sentiment analysis app. Fine-tune a HuggingFace model. Deploy on HuggingFace Spaces with Gradio.",resource:"Hugging Face Spaces",url:"https://huggingface.co/spaces"},
+          ]},
+        ]},
+      ]
+    },
+    {
+      id:3, label:"Phase 3", title:"MLOps & Portfolio", color:"#FF8C00", months:[
+        { id:6, label:"Month 10", title:"Model Deployment", weeks:[
+          { id:10, label:"Week 37", title:"MLOps Fundamentals", days:[
+            {id:55,day:"Mon",focus:"REST APIs",task:"Build a FastAPI app that serves a trained model. POST /predict endpoint. Return JSON predictions.",resource:"FastAPI docs — Getting Started",url:"https://fastapi.tiangolo.com"},
+            {id:56,day:"Tue",focus:"Docker",task:"Dockerfile for your ML app. docker build, docker run. Environment reproducibility. Push to Docker Hub.",resource:"Docker Getting Started",url:"https://docs.docker.com/get-started/"},
+            {id:57,day:"Wed",focus:"Model Versioning",task:"MLflow experiment tracking. Log params, metrics, artifacts. Compare 5 model runs visually.",resource:"MLflow Quickstart docs",url:"https://mlflow.org/docs/latest/quickstart.html"},
+            {id:58,day:"Thu",focus:"Cloud Basics",task:"AWS Free Tier or Google Cloud. Deploy FastAPI model on a cloud VM. Get a public URL.",resource:"AWS EC2 or Google Cloud Run",url:"https://aws.amazon.com/free/"},
+            {id:59,day:"Fri",focus:"Monitoring",task:"Model drift concept. Log predictions. Detect when model performance degrades. Evidently AI demo.",resource:"Evidently AI library",url:"https://evidentlyai.com"},
+            {id:60,day:"Sat",focus:"MLOps Project",task:"Full pipeline: train model, track with MLflow, serve with FastAPI, Dockerize, deploy to cloud.",resource:"Combine all tools above",url:"https://mlflow.org"},
+          ]},
+        ]},
+        { id:7, label:"Month 11", title:"Portfolio Projects", weeks:[
+          { id:11, label:"Week 41", title:"Portfolio Project 1", days:[
+            {id:61,day:"Mon",focus:"Problem Definition",task:"Choose a real business problem (churn prediction, fraud detection). Define metrics for success.",resource:"Kaggle Datasets",url:"https://kaggle.com/datasets"},
+            {id:62,day:"Tue",focus:"Data Pipeline",task:"Build automated data ingestion + cleaning pipeline. Handle missing values, outliers, encode categoricals.",resource:"pandas + sklearn pipeline",url:"https://scikit-learn.org/stable/modules/pipeline.html"},
+            {id:63,day:"Wed",focus:"Feature Engineering",task:"Create 10+ new features from raw data. Test feature importance with Random Forest.",resource:"Kaggle Learn — Feature Engineering",url:"https://kaggle.com/learn/feature-engineering"},
+            {id:64,day:"Thu",focus:"Model Training",task:"Train 5 models, tune hyperparameters with Optuna, select best, explain predictions with SHAP.",resource:"Optuna + SHAP libraries",url:"https://optuna.org"},
+            {id:65,day:"Fri",focus:"API + Docker",task:"Wrap model in FastAPI. Dockerize. Write unit tests. CI/CD with GitHub Actions.",resource:"GitHub Actions docs",url:"https://docs.github.com/en/actions"},
+            {id:66,day:"Sat",focus:"Deploy + Write-up",task:"Write comprehensive README. Deploy live demo. Share on LinkedIn. This is your first portfolio project!",resource:"README template on GitHub",url:"https://github.com"},
+          ]},
+        ]},
+      ]
+    },
+    {
+      id:4, label:"Phase 4", title:"Job Search", color:"#CC44FF", months:[
+        { id:8, label:"Month 16", title:"Interview Prep", weeks:[
+          { id:12, label:"Week 61", title:"LeetCode + ML Theory", days:[
+            {id:67,day:"Mon",focus:"Arrays + Hashing",task:"LeetCode Easy: Two Sum, Contains Duplicate, Valid Anagram, Group Anagrams. Time complexity analysis.",resource:"NeetCode.io — Arrays playlist",url:"https://neetcode.io"},
+            {id:68,day:"Tue",focus:"Two Pointers",task:"Valid Palindrome, 3Sum, Longest Substring Without Repeating Characters. Pattern recognition.",resource:"NeetCode.io — Two Pointers",url:"https://neetcode.io"},
+            {id:69,day:"Wed",focus:"Trees + Graphs",task:"Invert Binary Tree, Maximum Depth, BFS/DFS patterns. Graph traversal. Applies to ML system design too.",resource:"NeetCode.io — Trees",url:"https://neetcode.io"},
+            {id:70,day:"Thu",focus:"ML Theory Review",task:"Prepare answers: explain gradient descent, bias-variance, overfitting, precision vs recall, L1 vs L2.",resource:"Interview Kickstart — ML Questions",url:"https://interviewkickstart.com"},
+            {id:71,day:"Fri",focus:"ML Coding",task:"Implement from scratch: k-means, logistic regression, decision tree split criterion. No sklearn.",resource:"Glassdoor ML interview questions",url:"https://glassdoor.com"},
+            {id:72,day:"Sat",focus:"Mock Interview",task:"Do a mock technical interview on Pramp.com. Record yourself. Review and improve.",resource:"Pramp.com — free mock interviews",url:"https://pramp.com"},
+          ]},
+          { id:13, label:"Week 65", title:"Applications", days:[
+            {id:73,day:"Mon",focus:"LinkedIn",task:"Professional photo, compelling headline, about section, list all projects. Set Open to Work.",resource:"LinkedIn",url:"https://linkedin.com"},
+            {id:74,day:"Tue",focus:"Resume",task:"1-page resume: skills, projects with metrics, education. Use Jake's Resume template on Overleaf.",resource:"Jake's Resume on Overleaf",url:"https://overleaf.com/latex/templates/jakes-resume/syzfjbzwjncs"},
+            {id:75,day:"Wed",focus:"Target Companies",task:"List 30 companies: 10 dream, 10 realistic, 10 safety. Research their ML stack.",resource:"LinkedIn Jobs + Glassdoor",url:"https://linkedin.com/jobs"},
+            {id:76,day:"Thu",focus:"Cold Outreach",task:"Message 5 ML engineers at target companies. Ask about their team, not for a job.",resource:"LinkedIn InMail",url:"https://linkedin.com"},
+            {id:77,day:"Fri",focus:"Apply x10",task:"Apply to 10 roles. Tailor each cover letter. Track in a spreadsheet.",resource:"LinkedIn Jobs / Greenhouse",url:"https://linkedin.com/jobs"},
+            {id:78,day:"Sat",focus:"Network",task:"Apply 10 more. Attend a local or virtual ML meetup. Introduce yourself to 3 people.",resource:"Meetup.com — ML groups",url:"https://meetup.com"},
+          ]},
+        ]},
+      ]
+    },
+  ]
+};
+
+const QUIZ_BANK = [
+  {id:1,topic:"Python",q:"What does len() return for a list?",opts:["The last element","The number of elements","The first element","The sum of elements"],a:1,exp:"len() returns the count of items in any sequence or collection."},
+  {id:2,topic:"Python",q:"Which syntax creates a dictionary?",opts:["[1: 'a', 2: 'b']","(1: 'a', 2: 'b')","{1: 'a', 2: 'b'}","<1: 'a', 2: 'b'>"],a:2,exp:"Dictionaries use curly braces {} with key:value pairs."},
+  {id:3,topic:"Python",q:"What is a list comprehension?",opts:["A way to copy a list","Concise syntax to create lists from iterables","A method to sort a list","A type of dictionary"],a:1,exp:"[x*2 for x in range(5)] creates [0,2,4,6,8]. It's concise and fast."},
+  {id:4,topic:"Python",q:"What does the 'return' keyword do in a function?",opts:["Prints a value","Exits the program","Sends a value back to the caller","Declares a variable"],a:2,exp:"return ends function execution and optionally sends a value back to where the function was called."},
+  {id:5,topic:"NumPy",q:"What does np.array([1,2,3]).shape return?",opts:["[3]","(3,)","3","(1,3)"],a:1,exp:"shape returns a tuple. A 1D array of 3 elements has shape (3,) — note the trailing comma."},
+  {id:6,topic:"NumPy",q:"Which computes the mean of a NumPy array?",opts:["np.average()","np.mean()","np.median()","np.sum()/len()"],a:1,exp:"np.mean() computes the arithmetic mean. np.average() also works but supports weights."},
+  {id:7,topic:"NumPy",q:"What does broadcasting allow in NumPy?",opts:["Importing data from CSV","Operations on arrays of different shapes","Parallel processing","GPU acceleration"],a:1,exp:"Broadcasting lets NumPy perform element-wise operations on arrays of different (but compatible) shapes."},
+  {id:8,topic:"ML Theory",q:"What is overfitting?",opts:["Model performs poorly on training data","Model memorizes training data but fails on new data","Model is too simple","Model has too few parameters"],a:1,exp:"Overfitting = model learns noise in training data. Fix: more data, regularization, simpler model, dropout."},
+  {id:9,topic:"ML Theory",q:"What does the bias-variance tradeoff describe?",opts:["Speed vs accuracy","Model complexity vs generalization","Training vs test set size","CPU vs GPU tradeoff"],a:1,exp:"High bias = underfitting (too simple). High variance = overfitting (too complex). Sweet spot in between."},
+  {id:10,topic:"ML Theory",q:"What is the purpose of a validation set?",opts:["To train the model","To tune hyperparameters without touching test data","To evaluate the final model","To augment training data"],a:1,exp:"Validation set lets you tune hyperparameters and pick the best model. Test set is only used once at the very end."},
+  {id:11,topic:"ML Theory",q:"What does regularization do?",opts:["Makes the model faster","Prevents overfitting by penalizing large weights","Increases model accuracy on training data","Removes outliers from data"],a:1,exp:"L1 (Lasso) and L2 (Ridge) regularization add a penalty term to the loss, discouraging large weights."},
+  {id:12,topic:"Deep Learning",q:"What is the role of an activation function?",opts:["Initialize weights","Introduce non-linearity","Reduce overfitting","Normalize inputs"],a:1,exp:"Without non-linear activations, stacking layers collapses to a single linear transformation. ReLU is most common."},
+  {id:13,topic:"Deep Learning",q:"What does backpropagation compute?",opts:["The forward pass output","Gradients of the loss w.r.t. each weight","The optimal learning rate","The number of layers needed"],a:1,exp:"Backprop applies the chain rule to compute gradients layer by layer, enabling gradient descent to update weights."},
+  {id:14,topic:"Deep Learning",q:"What is the vanishing gradient problem?",opts:["Gradients become too large","Gradients become very small, slowing training in early layers","The model runs out of memory","Weights are initialized to zero"],a:1,exp:"With sigmoid/tanh, gradients shrink through layers. ReLU largely solves this for feedforward networks."},
+  {id:15,topic:"Deep Learning",q:"What is dropout?",opts:["Removing features from the dataset","Randomly zeroing neurons during training to prevent overfitting","A learning rate schedule","A type of optimizer"],a:1,exp:"Dropout randomly sets neuron outputs to 0 during training, forcing the network to learn redundant representations."},
+  {id:16,topic:"MLOps",q:"What is model drift?",opts:["A bug in model code","Performance degradation due to changing real-world data","When a model is deployed to cloud","An overfitting problem"],a:1,exp:"Data distributions shift over time (e.g., user behavior changes). Monitor predictions to detect drift early."},
+  {id:17,topic:"MLOps",q:"What does Docker provide for ML?",opts:["Faster model training","Reproducible, portable environments","Free GPU access","Automatic hyperparameter tuning"],a:1,exp:"Docker containers package your code + dependencies, ensuring the same environment everywhere: dev, staging, prod."},
+  {id:18,topic:"MLOps",q:"What is the purpose of MLflow?",opts:["Deploy models to mobile","Track experiments, parameters, metrics and model versions","Clean training data","Visualize neural networks"],a:1,exp:"MLflow logs experiments so you can compare runs, reproduce results, and manage the model lifecycle."},
+  {id:19,topic:"Pandas",q:"What does df.groupby('col').mean() do?",opts:["Sorts the dataframe by col","Computes mean of all columns grouped by unique values in col","Filters rows where col equals mean","Creates a new column"],a:1,exp:"groupby splits data into groups, then mean() aggregates each group. Essential for EDA."},
+  {id:20,topic:"Pandas",q:"How do you handle missing values in Pandas?",opts:["You can't — drop all rows with NaN","Use fillna() to fill or dropna() to remove","Replace with -1 always","Missing values don't exist in Pandas"],a:1,exp:"fillna(value) fills NaN with a value or strategy (mean, median, mode). dropna() removes rows/cols with NaN."},
+];
+
+const RESOURCES = [
+  {topic:"Python",color:"#00D4FF",items:[
+    {name:"Automate the Boring Stuff",url:"https://automatetheboringstuff.com",desc:"Free book, perfect for beginners"},
+    {name:"HackerRank Python",url:"https://hackerrank.com/domains/python",desc:"Practice with auto-graded exercises"},
+    {name:"Real Python",url:"https://realpython.com",desc:"In-depth tutorials and guides"},
+    {name:"Python Official Docs",url:"https://docs.python.org/3/",desc:"Reference for all built-in functions"},
+  ]},
+  {topic:"Math & Stats",color:"#00FF88",items:[
+    {name:"Khan Academy",url:"https://khanacademy.org",desc:"Free linear algebra, calculus, stats"},
+    {name:"StatQuest (YouTube)",url:"https://youtube.com/@statquest",desc:"Best stats explainers on YouTube"},
+    {name:"3Blue1Brown",url:"https://youtube.com/@3blue1brown",desc:"Visual math intuition"},
+    {name:"Seeing Theory",url:"https://seeing-theory.brown.edu",desc:"Visual probability & statistics"},
+  ]},
+  {topic:"Machine Learning",color:"#FF8C00",items:[
+    {name:"Andrew Ng — ML Specialization",url:"https://coursera.org/specializations/machine-learning-introduction",desc:"Best ML course, free to audit"},
+    {name:"Kaggle Learn",url:"https://kaggle.com/learn",desc:"Short, free, practical ML courses"},
+    {name:"fast.ai",url:"https://fast.ai",desc:"Practical deep learning, top-down"},
+    {name:"scikit-learn Docs",url:"https://scikit-learn.org",desc:"Reference for all sklearn models"},
+  ]},
+  {topic:"Deep Learning",color:"#CC44FF",items:[
+    {name:"PyTorch Tutorials",url:"https://pytorch.org/tutorials",desc:"Official, comprehensive"},
+    {name:"Hugging Face Course",url:"https://huggingface.co/course",desc:"Free NLP + Transformers course"},
+    {name:"Andrej Karpathy (YouTube)",url:"https://youtube.com/@AndrejKarpathy",desc:"Neural nets from scratch"},
+    {name:"fast.ai Deep Learning",url:"https://course.fast.ai",desc:"Practical deep learning with PyTorch"},
+  ]},
+  {topic:"Practice",color:"#FF4488",items:[
+    {name:"Kaggle Competitions",url:"https://kaggle.com/competitions",desc:"Real ML competitions with data"},
+    {name:"LeetCode",url:"https://leetcode.com",desc:"Coding interview prep"},
+    {name:"NeetCode.io",url:"https://neetcode.io",desc:"Structured LeetCode roadmap"},
+    {name:"Pramp",url:"https://pramp.com",desc:"Free mock interviews"},
+  ]},
+  {topic:"Deployment",color:"#44DDFF",items:[
+    {name:"FastAPI Docs",url:"https://fastapi.tiangolo.com",desc:"Build ML APIs fast"},
+    {name:"Hugging Face Spaces",url:"https://huggingface.co/spaces",desc:"Free ML app hosting"},
+    {name:"MLflow",url:"https://mlflow.org",desc:"Experiment tracking & versioning"},
+    {name:"Docker Docs",url:"https://docs.docker.com",desc:"Containerization for ML apps"},
+  ]},
+];
+
+// ─── ICONS ───────────────────────────────────────────────────────────────────
+function Icon({name, size=18}) {
+  const s = {width:size, height:size};
+  if(name==="roadmap") return <svg {...s} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>;
+  if(name==="quiz") return <svg {...s} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>;
+  if(name==="analytics") return <svg {...s} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>;
+  if(name==="resources") return <svg {...s} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>;
+  if(name==="check") return <svg {...s} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>;
+  if(name==="fire") return <svg {...s} viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c0 0-6 6-6 12a6 6 0 0 0 12 0c0-6-6-12-6-12zm0 18a4 4 0 0 1-4-4c0-3 2-6 4-9 2 3 4 6 4 9a4 4 0 0 1-4 4z"/></svg>;
+  if(name==="trophy") return <svg {...s} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><polyline points="8 21 12 21 16 21"/><line x1="12" y1="17" x2="12" y2="21"/><path d="M7 4H17l-1 7a5 5 0 0 1-10 0L5 4Z"/><path d="M5 9H3a2 2 0 0 0 0 4h2"/><path d="M19 9h2a2 2 0 0 0 0 4h-2"/></svg>;
+  if(name==="target") return <svg {...s} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>;
+  if(name==="brain") return <svg {...s} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></svg>;
+  if(name==="link") return <svg {...s} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>;
+  if(name==="menu") return <svg {...s} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>;
+  if(name==="search") return <svg {...s} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>;
+  if(name==="reset") return <svg {...s} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.63"/></svg>;
+  return null;
+}
+
+// ─── APP ─────────────────────────────────────────────────────────────────────
+function App() {
+  const STORAGE_KEY = "aiml_v2";
+  const load = () => { try { const r=localStorage.getItem(STORAGE_KEY); return r?JSON.parse(r):{completed:{},quizHistory:[]}; } catch{return {completed:{},quizHistory:[]};} };
+  const [store, setStore] = useState(load);
+  const persist = (fn) => setStore(s => { const n=fn(s); try{localStorage.setItem(STORAGE_KEY,JSON.stringify(n));}catch{} return n; });
+
+  const [page, setPage] = useState("roadmap");
+  const [phaseIdx, setPhaseIdx] = useState(0);
+  const [monthIdx, setMonthIdx] = useState(0);
+  const [weekIdx, setWeekIdx] = useState(0);
+  const [sidebar, setSidebar] = useState(true);
+  const [search, setSearch] = useState("");
+
+  // Quiz state
+  const [qState, setQState] = useState(null); // null | active | results
+  const [qItems, setQItems] = useState([]);
+  const [qAnswers, setQAnswers] = useState({});
+  const [qScore, setQScore] = useState(null);
+  const [timer, setTimer] = useState(0);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    if(qState==="active") { timerRef.current = setInterval(()=>setTimer(t=>t+1),1000); }
+    else { clearInterval(timerRef.current); }
+    return ()=>clearInterval(timerRef.current);
+  },[qState]);
+
+  const allTasks = ROADMAP.phases.flatMap(p=>p.months.flatMap(m=>m.weeks.flatMap(w=>w.days)));
+  const doneCount = Object.values(store.completed).filter(Boolean).length;
+  const donePct = Math.round((doneCount/allTasks.length)*100);
+
+  const toggleTask = (id) => persist(s=>({...s,completed:{...s.completed,[id]:!s.completed[id]}}));
+
+  const startQuiz = () => {
+    const q = [...QUIZ_BANK].sort(()=>Math.random()-0.5).slice(0,5);
+    setQItems(q); setQAnswers({}); setQScore(null); setTimer(0); setQState("active");
+  };
+  const submitQuiz = () => {
+    let c=0; qItems.forEach(q=>{if(qAnswers[q.id]===q.a)c++;});
+    const pct=Math.round((c/qItems.length)*100);
+    setQScore({c,total:qItems.length,pct,time:timer});
+    persist(s=>({...s,quizHistory:[{date:new Date().toLocaleDateString(),score:pct,correct:c,total:qItems.length,time:timer},...s.quizHistory].slice(0,50)}));
+    setQState("results");
+  };
+  const resetProgress = () => { if(confirm("Reset ALL progress? This cannot be undone.")) persist(()=>({completed:{},quizHistory:[]})); };
+
+  const fmt = s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+  const phase = ROADMAP.phases[phaseIdx];
+  const month = phase?.months[monthIdx];
+  const week = month?.weeks[weekIdx];
+  const avgScore = store.quizHistory.length ? Math.round(store.quizHistory.reduce((a,b)=>a+b.score,0)/store.quizHistory.length) : 0;
+
+  // Search filter
+  const searchResults = search.trim().length > 1
+    ? allTasks.filter(t => t.focus.toLowerCase().includes(search.toLowerCase()) || t.task.toLowerCase().includes(search.toLowerCase()) || t.resource.toLowerCase().includes(search.toLowerCase()))
+    : [];
+
+  const nav = [
+    {id:"roadmap",label:"Roadmap",icon:"roadmap"},
+    {id:"quiz",label:"Daily Quiz",icon:"quiz"},
+    {id:"analytics",label:"Analytics",icon:"analytics"},
+    {id:"resources",label:"Resources",icon:"resources"},
+  ];
+
+  const C = {bg:"#080C14",panel:"#0D1420",border:"#1A2540",muted:"#4A6080",text:"#E8EDF5"};
+
+  return (
+    <div style={{display:"flex",height:"100vh",background:C.bg,overflow:"hidden"}}>
+
+      {/* ── SIDEBAR ── */}
+      <div style={{width:sidebar?230:58,transition:"width 0.3s cubic-bezier(0.4,0,0.2,1)",background:C.panel,borderRight:`1px solid ${C.border}`,display:"flex",flexDirection:"column",flexShrink:0,overflow:"hidden"}}>
+        <div style={{padding:"18px 14px",borderBottom:`1px solid ${C.border}`,display:"flex",alignItems:"center",gap:10}}>
+          <button onClick={()=>setSidebar(o=>!o)} style={{background:"none",border:"none",color:"#00D4FF",cursor:"pointer",padding:3,display:"flex",flexShrink:0}}>
+            <Icon name="menu" size={20}/>
+          </button>
+          {sidebar && <span style={{fontWeight:800,fontSize:12,color:"#00D4FF",letterSpacing:2,whiteSpace:"nowrap"}}>AI/ML DASHBOARD</span>}
+        </div>
+
+        {sidebar && (
+          <div style={{padding:"14px 14px 10px",borderBottom:`1px solid ${C.border}`}}>
+            <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
+              <div style={{width:36,height:36,borderRadius:"50%",background:"linear-gradient(135deg,#00D4FF,#00FF88)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,fontWeight:800,color:C.bg,flexShrink:0}}>U</div>
+              <div><div style={{fontSize:13,fontWeight:700}}>Learner</div><div style={{fontSize:11,color:C.muted}}>{donePct}% complete</div></div>
+            </div>
+            <div style={{height:4,background:C.border,borderRadius:4}}>
+              <div style={{height:"100%",width:`${donePct}%`,background:"linear-gradient(90deg,#00D4FF,#00FF88)",borderRadius:4,transition:"width 0.5s"}}/>
+            </div>
+          </div>
+        )}
+
+        <nav style={{padding:"10px 7px",flex:1}}>
+          {nav.map(item=>(
+            <button key={item.id} onClick={()=>setPage(item.id)} style={{
+              display:"flex",alignItems:"center",gap:11,width:"100%",padding:"9px 10px",borderRadius:8,
+              border:"none",cursor:"pointer",background:page===item.id?"rgba(0,212,255,0.12)":"none",
+              color:page===item.id?"#00D4FF":C.muted,fontSize:13,fontWeight:page===item.id?700:400,
+              marginBottom:2,transition:"all 0.2s",textAlign:"left"
+            }}>
+              <span style={{flexShrink:0}}><Icon name={item.icon} size={17}/></span>
+              {sidebar && <span style={{whiteSpace:"nowrap"}}>{item.label}</span>}
+            </button>
+          ))}
+        </nav>
+
+        {sidebar && (
+          <div style={{padding:"12px 14px",borderTop:`1px solid ${C.border}`}}>
+            <div style={{display:"flex",alignItems:"center",gap:7,color:"#FF8C00",marginBottom:8}}>
+              <Icon name="fire" size={14}/>
+              <span style={{fontSize:12,fontWeight:600}}>{store.quizHistory.length} quizzes done</span>
+            </div>
+            <button onClick={resetProgress} style={{display:"flex",alignItems:"center",gap:7,background:"none",border:"none",color:C.muted,cursor:"pointer",fontSize:11,padding:0}}>
+              <Icon name="reset" size={12}/> Reset all progress
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* ── MAIN ── */}
+      <div style={{flex:1,overflow:"auto",display:"flex",flexDirection:"column"}}>
+
+        {/* ── ROADMAP ── */}
+        {page==="roadmap" && (
+          <div style={{padding:"26px 30px",maxWidth:960}}>
+            <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:20,flexWrap:"wrap",gap:12}}>
+              <div>
+                <h1 style={{fontSize:24,fontWeight:800,marginBottom:2}}>Learning Roadmap</h1>
+                <p style={{color:C.muted,fontSize:13}}>{doneCount} of {allTasks.length} tasks completed</p>
+              </div>
+              <div style={{position:"relative"}}>
+                <span style={{position:"absolute",left:10,top:"50%",transform:"translateY(-50%)",color:C.muted}}><Icon name="search" size={14}/></span>
+                <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search tasks..." style={{background:C.panel,border:`1px solid ${C.border}`,borderRadius:8,padding:"7px 12px 7px 32px",color:C.text,fontSize:12,outline:"none",width:200}}/>
+              </div>
+            </div>
+
+            {search.trim().length > 1 ? (
+              <div>
+                <p style={{fontSize:12,color:C.muted,marginBottom:12}}>{searchResults.length} results for "{search}"</p>
+                <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                  {searchResults.map(task=>{
+                    const done=store.completed[task.id];
+                    const ph=ROADMAP.phases.find(p=>p.months.some(m=>m.weeks.some(w=>w.days.some(d=>d.id===task.id))));
+                    return (
+                      <div key={task.id} onClick={()=>toggleTask(task.id)} style={{background:done?`${ph.color}0D`:C.panel,border:`1px solid ${done?ph.color+"44":C.border}`,borderRadius:10,padding:"12px 16px",cursor:"pointer",display:"flex",gap:12,alignItems:"flex-start"}}>
+                        <div style={{width:20,height:20,borderRadius:5,border:`2px solid ${done?ph.color:"#2A3550"}`,background:done?ph.color:"transparent",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,marginTop:1,color:C.bg}}>
+                          {done && <Icon name="check" size={12}/>}
+                        </div>
+                        <div style={{flex:1}}>
+                          <div style={{display:"flex",gap:7,alignItems:"center",marginBottom:3}}>
+                            <span style={{fontSize:10,fontWeight:700,color:ph.color,background:`${ph.color}18`,padding:"1px 6px",borderRadius:4}}>{ph.label}</span>
+                            <span style={{fontSize:13,fontWeight:600,color:done?"#4A6080":C.text,textDecoration:done?"line-through":"none"}}>{task.focus}</span>
+                          </div>
+                          <p style={{fontSize:12,color:C.muted,margin:0,lineHeight:1.5}}>{task.task}</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {searchResults.length===0 && <p style={{color:C.muted,fontSize:13}}>No tasks found.</p>}
+                </div>
+              </div>
+            ) : (
+              <>
+                {/* Phase tabs */}
+                <div style={{display:"flex",gap:8,marginBottom:18,flexWrap:"wrap"}}>
+                  {ROADMAP.phases.map((p,i)=>(
+                    <button key={p.id} onClick={()=>{setPhaseIdx(i);setMonthIdx(0);setWeekIdx(0);}} style={{
+                      padding:"6px 14px",borderRadius:20,border:`1px solid ${phaseIdx===i?p.color:C.border}`,
+                      background:phaseIdx===i?`${p.color}22`:"transparent",color:phaseIdx===i?p.color:C.muted,
+                      fontSize:12,fontWeight:600,cursor:"pointer",transition:"all 0.2s"
+                    }}>{p.label}: {p.title}</button>
+                  ))}
+                </div>
+
+                {/* Month tabs */}
+                <div style={{display:"flex",gap:7,marginBottom:14,flexWrap:"wrap"}}>
+                  {phase.months.map((m,i)=>(
+                    <button key={m.id} onClick={()=>{setMonthIdx(i);setWeekIdx(0);}} style={{
+                      padding:"5px 12px",borderRadius:6,border:`1px solid ${monthIdx===i?"#2A3550":C.border}`,
+                      background:monthIdx===i?"#1A2540":"transparent",color:monthIdx===i?C.text:C.muted,
+                      fontSize:12,cursor:"pointer",transition:"all 0.2s"
+                    }}>{m.label}: {m.title}</button>
+                  ))}
+                </div>
+
+                {/* Week tabs */}
+                <div style={{display:"flex",gap:7,marginBottom:18,flexWrap:"wrap"}}>
+                  {month?.weeks.map((w,i)=>(
+                    <button key={w.id} onClick={()=>setWeekIdx(i)} style={{
+                      padding:"4px 11px",borderRadius:6,border:`1px solid ${weekIdx===i?phase.color+"66":C.border}`,
+                      background:weekIdx===i?`${phase.color}15`:"transparent",color:weekIdx===i?phase.color:C.muted,
+                      fontSize:11,cursor:"pointer",transition:"all 0.2s"
+                    }}>{w.label}: {w.title}</button>
+                  ))}
+                </div>
+
+                {/* Progress bar */}
+                {week && (()=>{
+                  const d=week.days.filter(t=>store.completed[t.id]).length;
+                  const p=Math.round((d/week.days.length)*100);
+                  return (
+                    <div style={{background:C.panel,borderRadius:10,border:`1px solid ${C.border}`,padding:"12px 16px",marginBottom:18,display:"flex",alignItems:"center",gap:14}}>
+                      <div style={{flex:1}}>
+                        <div style={{fontSize:11,color:C.muted,marginBottom:5}}>{week.label} — {week.title}</div>
+                        <div style={{height:5,background:C.border,borderRadius:4}}>
+                          <div style={{height:"100%",width:`${p}%`,background:phase.color,borderRadius:4,transition:"width 0.5s"}}/>
+                        </div>
+                      </div>
+                      <div style={{fontSize:20,fontWeight:800,color:phase.color}}>{p}%</div>
+                      <div style={{fontSize:12,color:C.muted}}>{d}/{week.days.length}</div>
+                    </div>
+                  );
+                })()}
+
+                {/* Task cards */}
+                <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                  {week?.days.map(task=>{
+                    const done=store.completed[task.id];
+                    return (
+                      <div key={task.id} style={{background:done?`${phase.color}0D`:C.panel,border:`1px solid ${done?phase.color+"44":C.border}`,borderRadius:10,padding:"13px 16px",transition:"all 0.2s",display:"flex",gap:12,alignItems:"flex-start"}}>
+                        <div onClick={()=>toggleTask(task.id)} style={{width:21,height:21,borderRadius:5,border:`2px solid ${done?phase.color:"#2A3550"}`,background:done?phase.color:"transparent",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,marginTop:1,transition:"all 0.2s",color:C.bg,cursor:"pointer"}}>
+                          {done && <Icon name="check" size={12}/>}
+                        </div>
+                        <div style={{flex:1,minWidth:0}}>
+                          <div style={{display:"flex",gap:8,alignItems:"center",marginBottom:4,flexWrap:"wrap"}}>
+                            <span style={{fontSize:10,fontWeight:700,color:phase.color,background:`${phase.color}18`,padding:"2px 7px",borderRadius:4}}>{task.day}</span>
+                            <span onClick={()=>toggleTask(task.id)} style={{fontSize:13,fontWeight:600,color:done?"#4A6080":C.text,textDecoration:done?"line-through":"none",cursor:"pointer"}}>{task.focus}</span>
+                          </div>
+                          <p style={{fontSize:12,color:C.muted,margin:0,lineHeight:1.5}}>{task.task}</p>
+                          <a href={task.url} target="_blank" rel="noopener noreferrer" style={{display:"flex",alignItems:"center",gap:5,marginTop:7,textDecoration:"none"}} onClick={e=>e.stopPropagation()}>
+                            <Icon name="link" size={11}/>
+                            <span style={{fontSize:11,color:"#00D4FF"}}>{task.resource}</span>
+                          </a>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* ── QUIZ ── */}
+        {page==="quiz" && (
+          <div style={{padding:"26px 30px",maxWidth:660}}>
+            <h1 style={{fontSize:24,fontWeight:800,marginBottom:2}}>Daily Quiz</h1>
+            <p style={{color:C.muted,fontSize:13,marginBottom:22}}>Adaptive questions from your roadmap topics</p>
+
+            {!qState && (
+              <>
+                <div style={{background:C.panel,borderRadius:14,border:`1px solid ${C.border}`,padding:22,marginBottom:14}}>
+                  <div style={{display:"flex",gap:12,marginBottom:20}}>
+                    {[
+                      {label:"Avg Score",value:`${avgScore}%`,icon:"target",color:"#00D4FF"},
+                      {label:"Quizzes",value:store.quizHistory.length,icon:"brain",color:"#00FF88"},
+                      {label:"Best",value:store.quizHistory.length?`${Math.max(...store.quizHistory.map(h=>h.score))}%`:"—",icon:"trophy",color:"#FF8C00"},
+                    ].map(m=>(
+                      <div key={m.label} style={{flex:1,background:C.bg,borderRadius:10,padding:"12px 14px",border:`1px solid ${C.border}`}}>
+                        <div style={{color:m.color,marginBottom:5}}><Icon name={m.icon} size={16}/></div>
+                        <div style={{fontSize:22,fontWeight:800,color:m.color}}>{m.value}</div>
+                        <div style={{fontSize:11,color:C.muted}}>{m.label}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <button onClick={startQuiz} style={{width:"100%",padding:"13px",borderRadius:10,border:"none",background:"linear-gradient(135deg,#00D4FF,#0088AA)",color:C.bg,fontSize:14,fontWeight:700,cursor:"pointer"}}>
+                    Start Today's Quiz →
+                  </button>
+                </div>
+
+                {store.quizHistory.length>0 && (
+                  <div style={{background:C.panel,borderRadius:14,border:`1px solid ${C.border}`,padding:20}}>
+                    <h3 style={{fontSize:14,fontWeight:700,marginBottom:14}}>Recent History</h3>
+                    <div style={{display:"flex",flexDirection:"column",gap:7}}>
+                      {store.quizHistory.slice(0,6).map((h,i)=>(
+                        <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 12px",background:C.bg,borderRadius:8}}>
+                          <div style={{width:34,height:34,borderRadius:8,background:h.score>=80?"#00FF8822":h.score>=60?"#FF8C0022":"#FF224422",display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:800,color:h.score>=80?"#00FF88":h.score>=60?"#FF8C00":"#FF4444"}}>{h.score}%</div>
+                          <div style={{flex:1}}>
+                            <div style={{fontSize:12,fontWeight:600}}>{h.correct}/{h.total} correct</div>
+                            <div style={{fontSize:11,color:C.muted}}>{h.date} · {fmt(h.time||0)}</div>
+                          </div>
+                          <div style={{display:"flex",gap:3}}>
+                            {[...Array(h.total)].map((_,j)=>(
+                              <div key={j} style={{width:6,height:6,borderRadius:"50%",background:j<h.correct?"#00FF88":"#2A3550"}}/>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+
+            {qState==="active" && (
+              <div>
+                <div style={{display:"flex",justifyContent:"space-between",marginBottom:14,fontSize:13,color:C.muted}}>
+                  <span>Question {Object.keys(qAnswers).length+1} of {qItems.length}</span>
+                  <span style={{fontWeight:700,color:"#00D4FF",fontVariantNumeric:"tabular-nums"}}>⏱ {fmt(timer)}</span>
+                </div>
+                <div style={{height:4,background:C.border,borderRadius:4,marginBottom:22}}>
+                  <div style={{height:"100%",width:`${(Object.keys(qAnswers).length/qItems.length)*100}%`,background:"linear-gradient(90deg,#00D4FF,#00FF88)",borderRadius:4,transition:"width 0.3s"}}/>
+                </div>
+                {qItems.map((q,qi)=>(
+                  <div key={q.id} style={{display:Object.keys(qAnswers).length===qi?"block":"none"}}>
+                    <div style={{background:C.panel,borderRadius:12,border:`1px solid ${C.border}`,padding:20,marginBottom:14}}>
+                      <div style={{fontSize:10,color:"#00D4FF",fontWeight:700,marginBottom:8,letterSpacing:1.5}}>{q.topic}</div>
+                      <h3 style={{fontSize:15,fontWeight:600,lineHeight:1.5,margin:0}}>{q.q}</h3>
+                    </div>
+                    <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                      {q.opts.map((opt,oi)=>(
+                        <button key={oi} onClick={()=>setQAnswers(a=>({...a,[q.id]:oi}))} style={{
+                          padding:"12px 16px",borderRadius:9,border:`1px solid ${C.border}`,background:C.panel,
+                          color:C.text,fontSize:13,cursor:"pointer",textAlign:"left",display:"flex",alignItems:"center",gap:10,transition:"all 0.15s",fontFamily:"inherit"
+                        }}
+                          onMouseEnter={e=>{e.currentTarget.style.borderColor="#00D4FF55";e.currentTarget.style.background="#00D4FF0A";}}
+                          onMouseLeave={e=>{e.currentTarget.style.borderColor=C.border;e.currentTarget.style.background=C.panel;}}
+                        >
+                          <span style={{width:22,height:22,borderRadius:5,border:`1px solid #2A3550`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,color:C.muted,flexShrink:0}}>
+                            {["A","B","C","D"][oi]}
+                          </span>
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                {Object.keys(qAnswers).length===qItems.length && (
+                  <button onClick={submitQuiz} style={{marginTop:14,width:"100%",padding:13,borderRadius:10,border:"none",background:"linear-gradient(135deg,#00FF88,#008844)",color:C.bg,fontSize:14,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>
+                    Submit Quiz ✓
+                  </button>
+                )}
+              </div>
+            )}
+
+            {qState==="results" && qScore && (
+              <div>
+                <div style={{background:C.panel,borderRadius:14,border:`1px solid ${qScore.pct>=80?"#00FF8844":qScore.pct>=60?"#FF8C0044":"#FF444444"}`,padding:28,marginBottom:14,textAlign:"center"}}>
+                  <div style={{fontSize:58,fontWeight:900,color:qScore.pct>=80?"#00FF88":qScore.pct>=60?"#FF8C00":"#FF4444",lineHeight:1}}>{qScore.pct}%</div>
+                  <div style={{fontSize:16,marginTop:6}}>{qScore.c} of {qScore.total} correct</div>
+                  <div style={{fontSize:12,color:C.muted,marginTop:3}}>Completed in {fmt(qScore.time)}</div>
+                  <div style={{marginTop:10,fontSize:20}}>{qScore.pct>=80?"🎉 Excellent!":qScore.pct>=60?"👍 Good job!":"💪 Keep going!"}</div>
+                </div>
+                <div style={{display:"flex",flexDirection:"column",gap:8,marginBottom:14}}>
+                  {qItems.map(q=>{
+                    const correct=qAnswers[q.id]===q.a;
+                    return (
+                      <div key={q.id} style={{background:C.panel,border:`1px solid ${correct?"#00FF8833":"#FF444433"}`,borderRadius:10,padding:14}}>
+                        <div style={{display:"flex",gap:8,marginBottom:6}}>
+                          <span style={{color:correct?"#00FF88":"#FF4444",fontWeight:700}}>{correct?"✓":"✗"}</span>
+                          <span style={{fontSize:13,fontWeight:600}}>{q.q}</span>
+                        </div>
+                        {!correct && <div style={{fontSize:12,color:C.muted,paddingLeft:20,marginBottom:2}}>✓ Correct: {q.opts[q.a]}</div>}
+                        <div style={{fontSize:12,color:C.muted,paddingLeft:20,fontStyle:"italic"}}>{q.exp}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <button onClick={()=>setQState(null)} style={{width:"100%",padding:12,borderRadius:10,border:`1px solid ${C.border}`,background:"transparent",color:C.text,fontSize:14,cursor:"pointer",fontFamily:"inherit"}}>
+                  ← Back to Quiz Home
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── ANALYTICS ── */}
+        {page==="analytics" && (
+          <div style={{padding:"26px 30px",maxWidth:860}}>
+            <h1 style={{fontSize:24,fontWeight:800,marginBottom:2}}>Analytics</h1>
+            <p style={{color:C.muted,fontSize:13,marginBottom:22}}>Your learning performance at a glance</p>
+
+            <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:12,marginBottom:18}}>
+              {[
+                {label:"Tasks Done",value:doneCount,sub:`of ${allTasks.length}`,color:"#00D4FF",icon:"check"},
+                {label:"Completion",value:`${donePct}%`,color:"#00FF88",icon:"target"},
+                {label:"Quizzes",value:store.quizHistory.length,color:"#FF8C00",icon:"brain"},
+                {label:"Avg Score",value:`${avgScore}%`,color:"#CC44FF",icon:"trophy"},
+              ].map(m=>(
+                <div key={m.label} style={{background:C.panel,borderRadius:12,border:`1px solid ${C.border}`,padding:18}}>
+                  <div style={{color:m.color,marginBottom:7}}><Icon name={m.icon} size={17}/></div>
+                  <div style={{fontSize:24,fontWeight:800,color:m.color}}>{m.value}</div>
+                  {m.sub && <div style={{fontSize:11,color:C.muted}}>{m.sub}</div>}
+                  <div style={{fontSize:11,color:C.muted,marginTop:1}}>{m.label}</div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{background:C.panel,borderRadius:14,border:`1px solid ${C.border}`,padding:22,marginBottom:14}}>
+              <h3 style={{fontSize:14,fontWeight:700,marginBottom:18}}>Phase Progress</h3>
+              <div style={{display:"flex",flexDirection:"column",gap:16}}>
+                {ROADMAP.phases.map(p=>{
+                  const tasks=p.months.flatMap(m=>m.weeks.flatMap(w=>w.days));
+                  const done=tasks.filter(t=>store.completed[t.id]).length;
+                  const pct=Math.round((done/tasks.length)*100);
+                  return (
+                    <div key={p.id}>
+                      <div style={{display:"flex",justifyContent:"space-between",marginBottom:5,fontSize:12}}>
+                        <span style={{color:p.color,fontWeight:600}}>{p.label}: {p.title}</span>
+                        <span style={{color:C.muted}}>{done}/{tasks.length} — {pct}%</span>
+                      </div>
+                      <div style={{height:7,background:C.border,borderRadius:4}}>
+                        <div style={{height:"100%",width:`${pct}%`,background:p.color,borderRadius:4,transition:"width 0.5s",opacity:0.85}}/>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {store.quizHistory.length>0 ? (
+              <div style={{background:C.panel,borderRadius:14,border:`1px solid ${C.border}`,padding:22}}>
+                <h3 style={{fontSize:14,fontWeight:700,marginBottom:18}}>Quiz Score History</h3>
+                <div style={{display:"flex",alignItems:"flex-end",gap:5,height:100}}>
+                  {store.quizHistory.slice(0,24).reverse().map((h,i)=>(
+                    <div key={i} title={`${h.score}% — ${h.date}`} style={{
+                      flex:1,height:`${h.score}%`,borderRadius:"3px 3px 0 0",minWidth:8,
+                      background:h.score>=80?"#00FF88":h.score>=60?"#FF8C00":"#FF4444",opacity:0.85
+                    }}/>
+                  ))}
+                </div>
+                <div style={{display:"flex",justifyContent:"space-between",marginTop:6,fontSize:10,color:C.muted}}>
+                  <span>← Oldest</span><span>Latest →</span>
+                </div>
+                <div style={{display:"flex",gap:14,marginTop:12}}>
+                  {[["#00FF88","≥ 80%"],["#FF8C00","≥ 60%"],["#FF4444","< 60%"]].map(([c,l])=>(
+                    <div key={l} style={{display:"flex",alignItems:"center",gap:5,fontSize:11,color:C.muted}}>
+                      <div style={{width:10,height:10,borderRadius:2,background:c}}/>
+                      {l}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div style={{background:C.panel,borderRadius:14,border:`1px solid ${C.border}`,padding:36,textAlign:"center",color:C.muted}}>
+                <div style={{fontSize:36,marginBottom:10}}>📊</div>
+                <div style={{fontSize:13}}>Take your first quiz to see score history</div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── RESOURCES ── */}
+        {page==="resources" && (
+          <div style={{padding:"26px 30px",maxWidth:900}}>
+            <h1 style={{fontSize:24,fontWeight:800,marginBottom:2}}>Resources</h1>
+            <p style={{color:C.muted,fontSize:13,marginBottom:22}}>All learning materials organized by topic — click any to open</p>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:14}}>
+              {RESOURCES.map(cat=>(
+                <div key={cat.topic} style={{background:C.panel,borderRadius:12,border:`1px solid ${C.border}`,padding:18}}>
+                  <div style={{fontSize:10,fontWeight:800,color:cat.color,marginBottom:12,letterSpacing:2}}>{cat.topic.toUpperCase()}</div>
+                  <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                    {cat.items.map(r=>(
+                      <a key={r.name} href={r.url} target="_blank" rel="noopener noreferrer" style={{textDecoration:"none"}}>
+                        <div style={{padding:"9px 12px",background:C.bg,borderRadius:8,border:`1px solid ${C.border}`,cursor:"pointer",transition:"border-color 0.2s"}}
+                          onMouseEnter={e=>e.currentTarget.style.borderColor=cat.color+"55"}
+                          onMouseLeave={e=>e.currentTarget.style.borderColor=C.border}
+                        >
+                          <div style={{fontSize:12,fontWeight:600,color:C.text,marginBottom:2}}>{r.name} ↗</div>
+                          <div style={{fontSize:11,color:C.muted}}>{r.desc}</div>
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+
+<script>
+if('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(r => console.log('SW registered:', r.scope))
+      .catch(e => console.log('SW error:', e));
+  });
+}
+</script>
+</body>
+</html>
